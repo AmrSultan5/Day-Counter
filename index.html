@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day Counter — Keep Going 🔥</title>
+  <meta name="description" content="Track your streak, celebrate milestones, and stay motivated every single day." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background particles -->
+  <div id="particles-bg"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Reset Motivation Overlay -->
+  <div id="motivation-overlay" class="overlay hidden">
+    <div class="overlay-card" id="motivation-card">
+      <div class="overlay-emoji">💪</div>
+      <h2 class="overlay-title">You've Got This!</h2>
+      <p class="overlay-msg">Every legend has a Day 1.<br/>Start fresh. Start strong.</p>
+      <div class="motivational-quotes" id="quote-text"></div>
+      <button id="overlay-close-btn" class="btn btn-glow">Let's Go! 🚀</button>
+    </div>
+  </div>
+
+  <!-- Milestone Overlay -->
+  <div id="milestone-overlay" class="overlay hidden">
+    <div class="overlay-card" id="milestone-card">
+      <div class="overlay-emoji" id="milestone-emoji">🏆</div>
+      <h2 class="overlay-title" id="milestone-title">Milestone!</h2>
+      <p class="overlay-msg" id="milestone-msg"></p>
+      <button id="milestone-close-btn" class="btn btn-glow">Keep it up! 🔥</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <main class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🔥</span>
+        <span class="logo-text">StreakKeeper</span>
+      </div>
+      <div class="streak-badge" id="streak-badge">
+        <span id="streak-label">Streak</span>
+      </div>
+    </header>
+
+    <!-- Hero Counter Section -->
+    <section class="hero" aria-label="Day Counter">
+      <p class="hero-subtitle">You're on</p>
+      <div class="counter-wrapper">
+        <div class="counter-ring" id="counter-ring">
+          <svg class="ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-bg" cx="110" cy="110" r="100" />
+            <circle class="ring-progress" id="ring-progress" cx="110" cy="110" r="100"
+              stroke-dasharray="628" stroke-dashoffset="628" />
+          </svg>
+          <div class="counter-inner">
+            <span class="day-number" id="day-number">0</span>
+            <span class="day-label">DAYS</span>
+          </div>
+        </div>
+      </div>
+      <p class="hero-since" id="hero-since">Start your journey today</p>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls" aria-label="Controls">
+      <button id="add-one-btn" class="btn btn-primary" aria-label="Add 1 day">
+        <span class="btn-icon">+</span> Add 1 Day
+      </button>
+      <button id="reset-btn" class="btn btn-danger" aria-label="Reset counter">
+        <span class="btn-icon">↺</span> Reset
+      </button>
+    </section>
+
+    <!-- Stats Row -->
+    <section class="stats-row" aria-label="Stats">
+      <div class="stat-card">
+        <span class="stat-icon">🏆</span>
+        <div class="stat-info">
+          <span class="stat-value" id="best-streak-val">0</span>
+          <span class="stat-label">Best Streak</span>
+        </div>
+      </div>
+      <div class="stat-card" id="goal-card" role="button" tabindex="0" aria-label="Set personal goal">
+        <span class="stat-icon">🎯</span>
+        <div class="stat-info">
+          <span class="stat-value" id="goal-val">—</span>
+          <span class="stat-label">Goal <span class="stat-edit">✏️ tap to set</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Quote -->
+    <div class="daily-quote-card" aria-label="Daily quote">
+      <span class="daily-quote-tag">💬 Daily Boost</span>
+      <p class="daily-quote-text" id="daily-quote-text"></p>
+    </div>
+
+    <!-- Progress Bar -->
+    <section class="progress-section" aria-label="Progress to next milestone">
+      <div class="progress-header">
+        <span class="progress-label">Next milestone</span>
+        <span class="progress-target" id="progress-target">at 7 days</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="7">
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-glow" id="progress-glow"></div>
+      </div>
+      <!-- Goal progress (shown only when goal is set) -->
+      <div id="goal-progress-wrap" class="goal-progress-wrap hidden">
+        <div class="progress-header" style="margin-top:16px">
+          <span class="progress-label">Goal progress</span>
+          <span class="progress-target" id="goal-progress-label">0 / — days</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill goal-fill" id="goal-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Milestone Badges -->
+    <section class="milestones-section" aria-label="Milestones">
+      <h2 class="section-title">Milestones</h2>
+      <div class="badges-grid" id="badges-grid">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- History Log -->
+    <section class="log-section" aria-label="Activity Log">
+      <h2 class="section-title">Activity Log</h2>
+      <ul class="log-list" id="log-list">
+        <li class="log-empty">No activity yet. Add your first day!</li>
+      </ul>
+    </section>
+
+
+  <!-- Goal Setter Modal -->
+  <div id="goal-overlay" class="overlay hidden">
+    <div class="overlay-card goal-modal">
+      <div class="overlay-emoji">🎯</div>
+      <h2 class="overlay-title">Set Your Goal</h2>
+      <p class="overlay-msg">How many days are you aiming for?</p>
+      <input id="goal-input" class="goal-input" type="number" min="1" max="9999"
+        placeholder="e.g. 30" aria-label="Goal days" />
+      <div class="goal-modal-actions">
+        <button id="goal-save-btn" class="btn btn-glow">Set Goal 🎯</button>
+        <button id="goal-clear-btn" class="btn btn-danger">Clear Goal</button>
+      </div>
+      <button id="goal-close-btn" class="btn-text">Cancel</button>
+    </div>
+  </div>
+
+    <footer class="footer">
+      <p>Built for those who don't quit. <span>Keep going. 🔥</span></p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
